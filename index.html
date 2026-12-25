@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="HJ를 위한 특별한 생일 축하! 할로윈 테마의 픽셀아트와 인터랙티브 게임을 즐겨보세요.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="HJ's Birthday Celebration">
+<meta property="og:title" content="HJ's Birthday Celebration 🎃">
+<meta property="og:description" content="HJ를 위한 특별한 생일 축하! 할로윈 테마의 픽셀아트와 인터랙티브 게임을 즐겨보세요.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="HJ's Birthday Celebration 🎃">
+<meta name="twitter:description" content="HJ를 위한 특별한 생일 축하! 할로윈 테마의 픽셀아트와 인터랙티브 게임을 즐겨보세요.">
+<title>Happy Birthday, HJ! 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--ui:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--ink:#1d1d22;--win:#f4f4f6;--tb:#9fb2e8;--tbi:#d7dbea;--bar:#e6e8f0;--acc:#4f7cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#dfe2e8;font-family:Jua,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+button{font-family:inherit;color:inherit}
+.px{font-family:'Press Start 2P',monospace}
+.hide{display:none!important}
+canvas{image-rendering:pixelated}
+#stage{height:100dvh;min-height:100svh;display:flex;align-items:center;justify-content:center}
+#lap{position:relative}
+#screen{position:relative;overflow:hidden;width:100vw;height:100dvh;min-height:100svh;background:#000;isolation:isolate}
+#wall{position:absolute;inset:0;width:100%;height:100%}
+/* menubar */
+#menubar{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:22px;background:#eceef4dd;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:12px;padding:0 10px;font-size:8px;z-index:40;white-space:nowrap}
+#menubar .lg{background:var(--ink);color:#fff;padding:3px 4px}
+#menubar .mn{opacity:.85}
+#menubar .sp{flex:1}
+.bat{width:20px;height:10px;border:2px solid var(--ink);position:relative;background:linear-gradient(90deg,var(--ink) 0 85%,transparent 85%)}
+.bat::after{content:"";position:absolute;right:-5px;top:1px;width:3px;height:4px;background:var(--ink)}
+@media (max-width:699px){.hm{display:none}}
+/* desk */
+#desk{position:absolute;left:0;right:0;top:calc(22px + env(safe-area-inset-top,0px));bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+#icons{position:absolute;left:8px;top:12px;display:flex;flex-direction:column;gap:10px}
+.ic{width:78px;text-align:center;cursor:pointer;padding:5px 2px;border:2px solid transparent;background:none}
+.ic canvas{width:48px;height:48px;display:block;margin:0 auto 6px}
+.ic span{display:block;font:7px/1.6 'Press Start 2P',monospace;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.ic.sel{background:#4f7cff77;border:2px dotted #fff}
+#wins{position:absolute;inset:0;pointer-events:none}
+/* windows */
+.win{position:absolute;pointer-events:auto;background:var(--win);border:2px solid var(--ink);box-shadow:4px 4px 0 #0003;display:flex;flex-direction:column}
+.win.min{display:none}
+.win.max{left:0!important;top:0!important;width:100%!important;height:100%!important}
+.tb{height:26px;flex:none;background:var(--tb);border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:6px;padding:0 4px 0 6px;cursor:grab;touch-action:none}
+.win.inact .tb{background:var(--tbi)}
+.tb .ti canvas{width:16px;height:16px;display:block}
+.tt{flex:1;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb{width:18px;height:18px;border:2px solid var(--ink);background:var(--win);font:8px/1 'Press Start 2P',monospace;padding:0;cursor:pointer;display:grid;place-items:center}
+.wb:active{background:#cfd6ea}
+.wc{flex:1;overflow:auto;position:relative;min-height:0}
+.wc iframe{width:100%;height:100%;border:0;display:block;background:#1a0f2e}
+@media (max-width:699px),(max-height:519px){.win{left:3px!important;top:3px!important;width:calc(100% - 6px)!important;height:calc(100% - 6px)!important}.tb{cursor:default}.wb[data-a=max]{display:none}}
+/* taskbar */
+#taskbar{position:absolute;left:0;right:0;bottom:0;height:calc(36px + env(safe-area-inset-bottom,0px));background:var(--bar);border-top:2px solid var(--ink);display:flex;align-items:center;gap:6px;padding:0 6px env(safe-area-inset-bottom,0px);z-index:40}
+#startbtn{font-size:8px;height:26px;padding:0 10px;background:#fff;border:2px solid var(--ink);border-bottom-width:4px;cursor:pointer}
+#startbtn:active{border-bottom-width:2px;transform:translateY(2px)}
+#tasks{flex:1;display:flex;gap:5px;overflow:hidden;min-width:0}
+.tk{display:flex;align-items:center;gap:5px;height:26px;max-width:130px;padding:0 7px;background:#fff;border:2px solid var(--ink);font:7px 'Press Start 2P',monospace;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk canvas{width:14px;height:14px;flex:none}
+.tk.on{background:#cfd9f6;border-bottom-width:4px}
+#tray{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;font-size:7px;line-height:13px;border-left:2px solid var(--ink);padding-left:8px;white-space:nowrap}
+#smenu{position:absolute;left:6px;bottom:38px;width:190px;background:var(--win);border:2px solid var(--ink);box-shadow:4px 4px 0 #0003;z-index:60;padding:4px}
+#smenu button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:7px 6px;font:14px Jua,sans-serif;text-align:left;cursor:pointer}
+#smenu button:hover,#smenu button:active{background:var(--tb)}
+#smenu canvas{width:20px;height:20px}
+#smenu hr{border:0;border-top:2px solid var(--ink);margin:4px 0;opacity:.3}
+/* inside windows */
+.pad16{padding:16px}
+.hh{font-size:11px;line-height:1.6;margin:0 0 6px}
+.muted{opacity:.7;font-size:15px;margin:0 0 14px}
+.vc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--ink);border-bottom-width:5px;padding:12px;margin:0 0 12px;cursor:pointer;position:relative}
+.vc:active{transform:translateY(3px);border-bottom-width:2px}
+.vc canvas{width:40px;height:40px;flex:none}
+.vc b{display:block;font-size:19px;margin-bottom:2px}
+.vc span.s{font-size:14px;opacity:.7}
+.vc em{position:absolute;right:8px;top:8px;font:7px 'Press Start 2P',monospace;font-style:normal;background:#ff8a1f;color:#000;padding:3px 4px}
+.fl{display:flex;height:100%}
+.fs{width:120px;flex:none;border-right:2px solid var(--ink);background:#e9ebf3;padding:8px 6px;font-size:14px}
+.fs div{padding:5px 6px}.fs .on{background:var(--tb)}
+.fs small{display:block;font:7px 'Press Start 2P',monospace;opacity:.55;margin:6px 6px 4px}
+.fm{flex:1;display:flex;flex-direction:column;min-width:0}
+.fp{padding:7px 10px;border-bottom:2px solid var(--ink);font-size:14px;background:#fafafc}
+.fg{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:10px;overflow:auto}
+.fi{width:92px;text-align:center;padding:6px 2px;border:2px solid transparent;cursor:pointer;background:none;font-size:13px;word-break:break-all;line-height:1.25}
+.fi canvas{width:40px;height:40px;display:block;margin:0 auto 4px}
+.fi.sel{background:#4f7cff33;border:2px dotted var(--ink)}
+.fb{display:flex;align-items:center;justify-content:space-between;border-top:2px solid var(--ink);padding:5px 10px;font-size:13px;background:#fafafc}
+.fb button,.sbtn{font:14px Jua,sans-serif;background:#fff;border:2px solid var(--ink);border-bottom-width:4px;padding:2px 12px;cursor:pointer}
+.fb button:disabled{opacity:.4}
+.sfb{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:2px solid var(--ink);background:#eef0f6}
+.sfb .nv{width:24px;height:22px;border:2px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:12px;opacity:.5}
+.addr{flex:1;min-width:0;height:24px;border:2px solid var(--ink);background:#fff;padding:0 8px;font:7px/20px 'Press Start 2P',monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.sf{padding:22px 16px;text-align:center;background:linear-gradient(#eaf2ff,#fff 50%);height:100%;overflow:auto}
+.sf .sb{display:block;width:min(340px,92%);margin:12px auto 20px;height:34px;border:2px solid var(--ink);background:#fff;padding:0 10px;font:15px Jua,sans-serif;-webkit-user-select:text;user-select:text}
+.fav{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.fav button{background:none;border:0;cursor:pointer;width:90px;font-size:13px}
+.fav canvas{width:44px;height:44px;display:block;margin:0 auto 6px;background:#fff;border:2px solid var(--ink);padding:5px}
+.txt{padding:14px;font-size:16px;line-height:1.7;white-space:pre-wrap;-webkit-user-select:text;user-select:text;background:#fff;height:100%}
+/* boot + login */
+#boot{position:absolute;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;transition:opacity .4s}
+#boot.fade{opacity:0}
+#boot .lg{animation:grow .55s steps(6) both}
+#boot canvas{width:96px;height:96px}
+#boot .nm{font-size:11px;letter-spacing:1px;animation:pop .6s steps(4) .45s both}
+#bar{display:flex;gap:3px;padding:4px;border:2px solid #fff;animation:pop .5s steps(4) .55s both}
+#bar i{width:12px;height:12px;background:#222;display:block}
+#bar i.on{background:#fff}
+#bt{font-size:7px;opacity:.6;height:10px}
+@keyframes grow{from{transform:scale(.05);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+#login{position:absolute;inset:0;background:#0f1a3a;z-index:90;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));animation:pop .6s both;transition:opacity .5s}
+#lwall{position:absolute;inset:0;width:100%;height:100%;filter:blur(2px) brightness(.55)}
+#login.out{opacity:0;pointer-events:none}
+.lk{position:relative;z-index:1;width:300px;max-width:100%;text-align:center;color:#fff;text-shadow:1px 1px 0 #0007}
+#lkt{font-size:30px;margin-bottom:10px}
+#lkd{font-size:15px;opacity:.85;margin-bottom:22px}
+.lk .muted{margin:8px 0 0;opacity:.9}
+.lk .dots i{border-color:#fff;background:transparent}.lk .dots i.f{background:#fff}
+.lk .kp button{background:#ffffffe6;color:var(--ink);text-shadow:none}
+.lk .msg{color:#ffc2c9}
+#wel,#lkd2{margin-top:6px}
+.wt{font-size:12px;line-height:1.6;margin:6px 0 14px}
+#wbar{display:flex;gap:3px;padding:4px;border:2px solid #fff;width:max-content;margin:0 auto 10px}
+#wbar i{width:14px;height:12px;background:#ffffff33;display:block}#wbar i.on{background:#fff}
+.rs{margin-top:18px;font-size:10px;padding:12px 18px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-bottom-width:5px;cursor:pointer;text-shadow:none}
+.rs:active{transform:translateY(3px);border-bottom-width:2px}
+@keyframes zin{from{transform:scale(1.18);opacity:.2}to{transform:scale(1);opacity:1}}
+.zin{animation:zin .7s steps(7) both}
+.av{width:68px;height:68px;margin:0 auto 10px;background:#b8c4e6;border:2px solid var(--ink);display:grid;place-items:center}
+.av canvas{width:52px;height:52px}
+.dots{display:flex;justify-content:center;gap:10px;margin:12px 0 14px}
+.dots i{width:14px;height:14px;border:2px solid var(--ink);display:block;background:#fff}
+.dots i.f{background:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp button{font:13px 'Press Start 2P',monospace;height:42px;background:#fff;border:2px solid var(--ink);border-bottom-width:5px;cursor:pointer}
+.kp button:active{transform:translateY(3px);border-bottom-width:2px}
+.msg{min-height:20px;margin:10px 0 0;font-size:14px;color:#c0394b}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+/* mobile and short-screen refinements */
+@media (max-width:699px){
+  #menubar{gap:8px;padding:0 8px;font-size:11px}
+  #icons{left:4px;top:8px;gap:6px}
+  .ic{width:72px;padding:4px 1px}
+  .ic canvas{width:42px;height:42px}
+  #taskbar{gap:4px;padding-left:5px;padding-right:5px}
+  #startbtn{padding:0 8px}
+  #tray{padding-left:5px;font-size:10px}
+  .tk{max-width:92px;padding:0 5px;font-size:9px}
+  #smenu{bottom:calc(38px + env(safe-area-inset-bottom,0px));}
+  .lk{width:min(300px,100%)}
+  #lkt{font-size:clamp(23px,7vw,30px)}
+  .kp button{min-height:44px}
+}
+@media (max-height:519px){
+  #login{overflow-y:auto;align-items:flex-start}
+  .lk{margin:auto 0;padding:8px 0}
+  #lkt{font-size:22px;margin-bottom:4px}
+  #lkd{margin-bottom:8px}
+  .lk .muted{margin:4px 0 0}
+}
+/* clean small text + white lock screen */
+#menubar,.tt,#startbtn,#tray,.tk,.ic span,.fs small,.vc em,.addr,#bt{font-family:var(--ui)!important;letter-spacing:0}
+#menubar{font-size:12px;font-weight:600}
+#menubar .lg{font-size:11px;font-weight:800;letter-spacing:.5px}
+.tt{font-size:12px;font-weight:600}
+#startbtn{font-size:12px;font-weight:700}
+#tray{font-size:11px;line-height:14px;font-weight:500}
+.tk{font-size:11px;font-weight:600}
+.ic span{font-size:11px;font-weight:600;line-height:1.35}
+.fs small{font-size:10px;font-weight:700}
+.vc em{font-size:10px;font-weight:700}
+.addr{font-size:12px;font-weight:500;line-height:20px}
+#bt{font-size:11px}
+#login{background:#fff}
+#lwall{display:none}
+.lk{color:var(--ink);text-shadow:none}
+.lk .muted{opacity:.7}
+.lk .dots i{border-color:var(--ink);background:#fff}.lk .dots i.f{background:var(--ink)}
+.lk .kp button{background:#f4f4f6}
+.lk .msg{color:#c0394b}
+#wbar{border-color:var(--ink)}#wbar i{background:#e3e6ee}#wbar i.on{background:var(--ink)}
+</style></head><body>
+<div id="stage"><div id="lap"><div id="screen">
+ <canvas id="wall"></canvas>
+ <div id="menubar" class="px"><b class="lg">HJ</b><b id="appn">Desktop</b><span class="mn">File</span><span class="mn">Edit</span><span class="mn">View</span><span class="mn hm">Go</span><span class="mn hm">Window</span><span class="mn hm">Help</span><i class="sp"></i><span class="bat"></span></div>
+ <div id="desk"><div id="icons"></div><div id="wins"></div></div>
+ <div id="taskbar"><button id="startbtn" class="px">◆ HJ</button><div id="tasks"></div><div id="tray" class="px"><span id="d1"></span><span id="d2"></span></div></div>
+ <div id="smenu" class="hide"></div>
+ <div id="login" class="hide"><canvas id="lwall"></canvas><div class="lk"><div class="px" id="lkt"></div><div id="lkd"></div><div class="av" id="av"></div><div class="px" style="font-size:11px;line-height:1.7">PROJECT<br>HJ.ZIP</div><div id="lkin"><p class="muted">Enter a code to enter</p><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div><div class="kp" id="pad"></div><p class="msg" id="msg"></p></div>
+  <div id="wel" class="hide"><div class="px wt">Welcome, HJ</div><div id="wbar"></div><p class="muted">Loading your desktop...</p></div>
+  <div id="lkd2" class="hide"><div class="px wt" style="color:#c0394b">COMPUTER LOCKED</div><p class="muted" style="line-height:1.7;margin-top:12px">Too many wrong codes.<br>Please restart the computer.</p><button class="rs px" id="rst">Restart</button></div></div></div>
+ <div id="boot"><div class="lg" id="bl"></div><div class="nm px">Project HJ.zip</div><div id="bar"></div><div id="bt" class="px">Starting up...</div></div>
+ </div></div></div>
+<script>
+const $=s=>document.querySelector(s),INK='#1d1d22';
+/* ---------- pixel icons ---------- */
+const ART={
+ glass(P,R){for(let y=2;y<=7;y++)for(let x=2+(y-2);x<=13-(y-2);x++)P(x,y,y==2?'#eef4ff':'#ff9d2e');P(4,3,'#ffd08a');P(8,5,'#e63946');P(9,5,'#e63946');R(7,8,2,4,'#cfd8ea');R(4,12,8,1,'#cfd8ea')},
+ pumpkin(P,R){for(let y=4;y<=14;y++)for(let x=1;x<=14;x++){const dx=(x-7.5)/6.7,dy=(y-9.5)/5.4;if(dx*dx+dy*dy<=1)P(x,y,(x==5||x==10)?'#e07410':'#ff8a1f')}R(7,2,2,3,'#4a8a3a');P(4,7,'#ffb866');R(5,8,2,2,'#2a1500');R(9,8,2,2,'#2a1500');R(6,11,4,1,'#2a1500');P(5,10,'#2a1500');P(10,10,'#2a1500')},
+ folder(P,R){R(2,3,5,2,'#e0a92e');R(2,4,13,1,'#e0a92e');R(1,5,14,8,'#ffd666');R(2,6,12,1,'#ffe9a1')},
+ compass(P,R){for(let y=1;y<=14;y++)for(let x=1;x<=14;x++){const d=Math.hypot(x-7.5,y-7.5);if(d<=6.8)P(x,y,d<5?'#f4f8ff':'#3b82f6')}for(let i=3;i<=12;i++){const c=i>=8?'#e63946':'#8a93a8';P(i,15-i,c);P(i,14-i,c)}},
+ file(P,R,x){R(3,1,10,14,'#ffffff');x.clearRect(11,1,2,1);x.clearRect(12,2,1,1);R(10,1,1,2,'#cfd6ea');R(10,2,2,1,'#cfd6ea');[5,7,9,11].forEach(y=>R(5,y,6,1,'#9aa3bf'))},
+ computer(P,R){R(2,2,12,9,'#d8dce6');R(3,3,10,7,'#3b82f6');R(4,4,3,1,'#9cc4ff');R(6,6,1,2,'#fff');R(9,6,1,2,'#fff');R(6,9,4,1,'#fff');R(6,11,4,2,'#aeb4c4');R(4,13,8,1,'#8a93a8')},
+ lock(P,R){R(5,3,1,5,'#c8ced9');R(10,3,1,5,'#c8ced9');R(6,2,4,1,'#c8ced9');R(3,7,10,7,'#f2c14e');R(4,8,8,1,'#ffe08a');R(7,9,2,3,'#1d1d22')},
+ ghost(P){['.....wwwwww.....','...wwwwwwwwww...','..wwwwwwwwwwww..','..wwkkwwwwkkww..','..wwkkwwwwkkww..','..wwwwwwwwwwww..','..wwwwwkkwwwww..','..wwwwwwwwwwww..','..wwwwwwwwwwww..','..wwwwwwwwwwww..','..wwwwwwwwwwww..','..wwwwwwwwwwww..','..ww.wwww.wwww..'].forEach((s,j)=>[...s].forEach((c,i)=>{if(c=='w')P(i,j+1,'#f6f8ff');if(c=='k')P(i,j+1,'#23262e')}))}
+};
+function mkIcon(kind,size){const c=document.createElement('canvas');c.width=16;c.height=16;c.style.width=c.style.height=size+'px';const x=c.getContext('2d');
+ ART[kind]((a,b,col)=>{x.fillStyle=col;x.fillRect(a,b,1,1)},(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},x);
+ const a=x.getImageData(0,0,16,16).data,al=(i,j)=>i<0||j<0||i>15||j>15?0:a[(j*16+i)*4+3],o=[];
+ for(let j=0;j<16;j++)for(let i=0;i<16;i++)if(!al(i,j)&&(al(i-1,j)||al(i+1,j)||al(i,j-1)||al(i,j+1)))o.push([i,j]);
+ x.fillStyle=INK;o.forEach(p=>x.fillRect(p[0],p[1],1,1));return c}
+function hydrate(r){r.querySelectorAll('[data-ic]').forEach(e=>{e.replaceChildren(mkIcon(e.dataset.ic,+e.dataset.sz||32))})}
+/* ---------- wallpaper ---------- */
+function paintWall(){const s=$('#screen'),w=s.clientWidth,h=s.clientHeight,c=$('#wall'),W=180,H=Math.max(90,Math.round(W*h/w));c.width=W;c.height=H;const x=c.getContext('2d');
+ const top=[74,134,232],bot=[200,228,255],B=12;
+ for(let y=0;y<H;y++){const q=Math.floor(Math.min(1,y/(H*.8))*B)/B;x.fillStyle='rgb('+top.map((v,i)=>Math.round(v+(bot[i]-v)*q)).join(',')+')';x.fillRect(0,y,W,1)}
+ const cl=(cx,cy,k)=>{x.fillStyle='rgba(255,255,255,.92)';[[0,2,14,3],[2,0,8,2],[7,1,9,3],[3,4,10,1]].forEach(r=>x.fillRect(Math.round(cx+r[0]*k),Math.round(cy+r[1]*k),Math.round(r[2]*k),Math.round(r[3]*k)))};
+ cl(W*.55,H*.12,1.4);cl(W*.2,H*.3,1);cl(W*.82,H*.36,1.1);
+ [['#6fb98a',.7,24,5,0],['#4a9a6e',.82,15,4,2]].forEach(l=>{x.fillStyle=l[0];for(let i=0;i<W;i++){const y=Math.round(H*l[1]+Math.sin(i/l[2]*2+l[4])*l[3]);x.fillRect(i,y,1,H-y)}});const lc=$('#lwall');lc.width=W;lc.height=H;lc.getContext('2d').drawImage(c,0,0)}
+new ResizeObserver(paintWall).observe($('#screen'));
+/* ---------- clock ---------- */
+function clock(){const d=new Date(),D=['SUN','MON','TUE','WED','THU','FRI','SAT'];let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;
+ $('#lkt').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);$('#lkd').textContent=(d.getMonth()+1)+'/'+d.getDate()+' '+D[d.getDay()];$('#d1').textContent=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+D[d.getDay()];$('#d2').textContent=h+':'+('0'+d.getMinutes()).slice(-2)+' '+ap}
+clock();setInterval(clock,1000);
+/* ---------- windows ---------- */
+const WINS={};let Z=10,NW=0;
+const small=()=>matchMedia('(max-width:699px),(max-height:519px)').matches;
+function openWin(id,o){
+ if(WINS[id]){WINS[id].el.classList.remove('min');focusWin(id);return WINS[id]}
+ const wr=$('#wins'),cw=wr.clientWidth,ch=wr.clientHeight,w=Math.min(o.w,cw-8),h=Math.min(o.h,ch-8);
+ let x=o.x!=null?o.x:96+(NW%5)*26,y=o.y!=null?o.y:8+(NW%5)*26;NW++;
+ x=Math.max(2,Math.min(x,cw-w-2));y=Math.max(2,Math.min(y,ch-h-2));
+ const el=document.createElement('div');el.className='win';el.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
+ el.innerHTML='<div class="tb"><span class="ti"></span><span class="tt px"></span><button class="wb" data-a="min">_</button><button class="wb" data-a="max">□</button><button class="wb" data-a="x">×</button></div><div class="wc"></div>';
+ el.querySelector('.tt').textContent=o.title;el.querySelector('.ti').appendChild(mkIcon(o.icon,16));
+ const tb=el.querySelector('.tb'),wc=el.querySelector('.wc');wr.appendChild(el);o.build(wc);
+ const tk=document.createElement('button');tk.className='tk';tk.appendChild(mkIcon(o.icon,14));tk.appendChild(document.createTextNode(o.title));$('#tasks').appendChild(tk);
+ const W={el,tk,title:o.title};WINS[id]=W;
+ tk.onclick=()=>{if(el.classList.contains('min')){el.classList.remove('min');focusWin(id)}else if(W.on){el.classList.add('min');tk.classList.remove('on');focusTop()}else focusWin(id)};
+ el.addEventListener('pointerdown',()=>focusWin(id),true);
+ el.querySelectorAll('.wb').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a=='x')closeWin(id);else if(a=='min'){el.classList.add('min');tk.classList.remove('on');focusTop()}else el.classList.toggle('max')});
+ tb.addEventListener('pointerdown',e=>{if(e.target.closest('.wb')||el.classList.contains('max')||small())return;
+  const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;tb.setPointerCapture(e.pointerId);
+  const mv=ev=>{const W2=wr.clientWidth,H2=wr.clientHeight;el.style.left=Math.max(-el.offsetWidth+70,Math.min(ox+ev.clientX-sx,W2-60))+'px';el.style.top=Math.max(0,Math.min(oy+ev.clientY-sy,H2-26))+'px'};
+  const up=()=>{tb.removeEventListener('pointermove',mv);tb.removeEventListener('pointerup',up)};tb.addEventListener('pointermove',mv);tb.addEventListener('pointerup',up)});
+ focusWin(id);return W}
+function focusWin(id){Object.keys(WINS).forEach(k=>{const w=WINS[k],on=k==id;w.on=on;w.el.classList.toggle('inact',!on);w.tk.classList.toggle('on',on&&!w.el.classList.contains('min'));if(on)w.el.style.zIndex=++Z});
+ $('#appn').textContent=WINS[id]?WINS[id].title:'Desktop'}
+function focusTop(){let best=null,z=-1;Object.keys(WINS).forEach(k=>{const w=WINS[k];if(!w.el.classList.contains('min')&&+w.el.style.zIndex>z){z=+w.el.style.zIndex;best=k}});if(best)focusWin(best);else{Object.keys(WINS).forEach(k=>{WINS[k].on=false;WINS[k].el.classList.add('inact')});$('#appn').textContent='Desktop'}}
+function closeWin(id){const w=WINS[id];if(!w)return;w.el.remove();w.tk.remove();delete WINS[id];focusTop()}
+window.addEventListener('blur',()=>setTimeout(()=>{const f=document.activeElement;if(f&&f.tagName=='IFRAME')Object.keys(WINS).forEach(k=>{if(WINS[k].el.contains(f))focusWin(k)})},0));
+/* ---------- apps ---------- */
+const VER={v1:{t:'Ver. 1 — Birthday',ic:'glass'},v2:{t:'Ver. 2 — Update',ic:'pumpkin'}};
+function launch(v){const o=v=='v1'?'v2':'v1';closeWin('g-'+o);closeWin('ver');
+ openWin('g-'+v,{title:VER[v].t,icon:VER[v].ic,w:440,h:760,x:130,y:4,build:c=>{const f=document.createElement('iframe');f.src=v+'/index.html';f.allow='autoplay';c.appendChild(f)}})}
+function openVersions(){openWin('ver',{title:'Project HJ',icon:'glass',w:380,h:340,build:c=>{
+ c.innerHTML='<div class="pad16"><div class="px hh">SELECT VERSION</div><p class="muted">플레이할 버전을 골라줘요</p>'+
+ '<button class="vc" onclick="launch(\'v1\')"><span data-ic="glass" data-sz="40"></span><div><b>Ver. 1 — Birthday</b><span class="s">처음 만든 칵테일 바 게임</span></div></button>'+
+ '<button class="vc" onclick="launch(\'v2\')"><em>NEW</em><span data-ic="pumpkin" data-sz="40"></span><div><b>Ver. 2 — Update</b><span class="s">새로 업데이트된 버전</span></div></button></div>';hydrate(c)}})}
+function openReadme(){openWin('readme',{title:'README.txt',icon:'file',w:340,h:300,x:180,y:60,build:c=>{const d=document.createElement('div');d.className='txt';d.textContent='Project HJ.zip\n\n[ Ver. 1 — Birthday ]\n처음 만든 칵테일 바 생일 게임\n\n[ Ver. 2 — Update ]\n새로 업데이트된 버전\n\nHave fun!';c.appendChild(d)}})}
+function openFiles(){openWin('files',{title:'Files',icon:'folder',w:520,h:340,build:c=>{
+ const items=[['Ver1_Birthday.app','glass',()=>launch('v1')],['Ver2_Update.app','pumpkin',()=>launch('v2')],['README.txt','file',openReadme]];let sel=-1;
+ c.innerHTML='<div class="fl"><div class="fs"><small class="px">FAVORITES</small><div>Desktop</div><div class="on">Project HJ</div><div>Documents</div></div><div class="fm"><div class="fp">Desktop ▸ Project HJ</div><div class="fg"></div><div class="fb"><span class="st">3 items</span><button disabled>Open</button></div></div></div>';
+ const g=c.querySelector('.fg'),ob=c.querySelector('.fb button'),st=c.querySelector('.st');
+ const upd=()=>{g.querySelectorAll('.fi').forEach((b,i)=>b.classList.toggle('sel',i==sel));ob.disabled=sel<0;st.textContent=sel<0?'3 items':items[sel][0]};
+ items.forEach((it,i)=>{const b=document.createElement('button');b.className='fi';b.appendChild(mkIcon(it[1],40));b.appendChild(document.createTextNode(it[0]));
+  b.onclick=()=>{if(sel==i)it[2]();else{sel=i;upd()}};b.ondblclick=()=>it[2]();g.appendChild(b)});
+ ob.onclick=()=>{if(sel>=0)items[sel][2]()};g.onclick=e=>{if(e.target==g){sel=-1;upd()}}}})}
+function openSafari(){openWin('safari',{title:'Safari',icon:'compass',w:560,h:420,build:c=>{
+ const home=()=>{c.querySelector('.sfp').innerHTML='<div class="sf"><div class="px hh" style="font-size:13px">PROJECT HJ.ZIP</div><p class="muted" style="margin:0">Start Page</p><input class="sb" placeholder="Search or enter website name"><div class="px" style="font-size:8px;margin:6px 0 14px;opacity:.6">FAVORITES</div><div class="fav"><button data-v="v1"><span data-ic="glass" data-sz="34"></span>Birthday</button><button data-v="v2"><span data-ic="pumpkin" data-sz="34"></span>Update</button></div></div>';
+  hydrate(c);c.querySelectorAll('.fav button').forEach(b=>b.onclick=()=>launch(b.dataset.v));c.querySelector('.addr').textContent='projecthj.zip/start';
+  const sb=c.querySelector('.sb');sb.onkeydown=e=>{if(e.key=='Enter'&&sb.value.trim()){c.querySelector('.addr').textContent=sb.value.trim();
+   c.querySelector('.sfp').innerHTML='<div class="sf"><div style="font-size:42px;margin-top:30px">🛜</div><div class="px hh" style="margin-top:14px">CAN\'T OPEN PAGE</div><p class="muted">이 작은 컴퓨터는 오프라인이에요.<br>Project HJ.zip 안에서만 놀 수 있어요!</p><button class="sbtn" id="sfh">Back to Start</button></div>';c.querySelector('#sfh').onclick=home}}};
+ c.innerHTML='<div style="display:flex;flex-direction:column;height:100%"><div class="sfb"><span class="nv">‹</span><span class="nv">›</span><span class="nv" id="sfr" style="opacity:1;cursor:pointer">⟳</span><div class="addr"></div></div><div class="sfp" style="flex:1;min-height:0"></div></div>';
+ home();c.querySelector('#sfr').onclick=home}})}
+const APPS=[['Project HJ','glass',openVersions],['Files','folder',openFiles],['Safari','compass',openSafari]];
+APPS.forEach(a=>{const b=document.createElement('button');b.className='ic';b.appendChild(mkIcon(a[1],48));const s=document.createElement('span');s.textContent=a[0];b.appendChild(s);
+ b.onclick=e=>{e.stopPropagation();document.querySelectorAll('.ic').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');a[2]()};$('#icons').appendChild(b)});
+$('#desk').addEventListener('click',()=>{document.querySelectorAll('.ic').forEach(x=>x.classList.remove('sel'));$('#smenu').classList.add('hide')});
+/* start menu */
+const SM=$('#smenu');
+[['glass','Project HJ',openVersions],['folder','Files',openFiles],['compass','Safari',openSafari],null,['ghost','Lock',lock],['pumpkin','Restart',()=>{try{sessionStorage.removeItem('hj_ok')}catch(e){}location.reload()}]].forEach(m=>{
+ if(!m){SM.appendChild(document.createElement('hr'));return}
+ const b=document.createElement('button');b.appendChild(mkIcon(m[0],20));b.appendChild(document.createTextNode(m[1]));b.onclick=()=>{SM.classList.add('hide');m[2]()};SM.appendChild(b)});
+$('#startbtn').onclick=e=>{e.stopPropagation();SM.classList.toggle('hide')};
+document.addEventListener('click',e=>{if(!e.target.closest('#smenu'))SM.classList.add('hide')});
+/* ---------- login ---------- */
+const SALT="HJ-halloween:",HASH="92b85aae04fee1b70a5c8baadc940ffe6d9430dbe6548b1a425ddac67c25461a";
+let buf="",busy=0,fails=0,locked=false;$('#av').appendChild(mkIcon('ghost',52));
+const sha=s=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(h=>[...new Uint8Array(h)].map(x=>('0'+x.toString(16)).slice(-2)).join(''));
+const paintDots=()=>[...$('#dots').children].forEach((d,i)=>d.classList.toggle('f',i<buf.length));
+function press(k){if(busy||locked)return;$('#msg').textContent='';if(k=='←'){buf=buf.slice(0,-1);paintDots();return}
+ if(k=='C'){buf='';paintDots();return}
+ if(buf.length>=4)return;buf+=k;paintDots();if(buf.length<4)return;busy=1;
+ const done=ok=>{if(ok){try{sessionStorage.setItem('hj_ok','1')}catch(e){}busy=1;buf='';paintDots();welcome();return}fails++;if(fails>=5){buf='';paintDots();lockout();return}$('#msg').textContent='Wrong code 🥲'+(fails>=3?'  ('+(5-fails)+' tries left)':'');const b=$('#login .lk');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');buf='';paintDots();busy=0};
+ try{sha(SALT+buf).then(h=>done(h===HASH),()=>{busy=0;$('#msg').textContent='Open with https'})}catch(e){busy=0;$('#msg').textContent='Open with https'}}
+['1','2','3','4','5','6','7','8','9','CLR','0','DEL'].forEach(k=>{const b=document.createElement('button');b.textContent=k;if(k.length>1)b.style.fontSize='9px';b.onclick=()=>press(k=='DEL'?'←':k=='CLR'?'C':k);$('#pad').appendChild(b)});
+document.addEventListener('keydown',e=>{if($('#login').classList.contains('hide'))return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key=='Backspace')press('←')});
+function welcome(){$('#lkin').classList.add('hide');$('#wel').classList.remove('hide');const wb=$('#wbar');wb.innerHTML='';for(let i=0;i<10;i++)wb.appendChild(document.createElement('i'));
+ let i=0;(function s(){if(i<10){wb.children[i++].classList.add('on');setTimeout(s,130)}else setTimeout(unlock,250)})()}
+function lockout(){locked=true;$('#lkin').classList.add('hide');$('#lkd2').classList.remove('hide');$('#av').replaceChildren(mkIcon('lock',52));const b=$('#login .lk');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+$('#rst').onclick=()=>{try{sessionStorage.removeItem('hj_ok')}catch(e){}location.reload()};
+function resetLogin(){fails=0;locked=false;busy=0;buf='';paintDots();$('#msg').textContent='';$('#lkin').classList.remove('hide');$('#wel').classList.add('hide');$('#lkd2').classList.add('hide');$('#av').replaceChildren(mkIcon('ghost',52))}
+function unlock(){const l=$('#login');l.classList.add('out');['#menubar','#desk','#taskbar'].forEach(s=>{const e=$(s);e.classList.remove('zin');void e.offsetWidth;e.classList.add('zin')});setTimeout(()=>{l.classList.add('hide');l.classList.remove('out');['#menubar','#desk','#taskbar'].forEach(s=>$(s).classList.remove('zin'))},750)}
+function lock(){try{sessionStorage.removeItem('hj_ok')}catch(e){}Object.keys(WINS).forEach(closeWin);resetLogin();$('#login').classList.remove('hide')}
+/* ---------- boot ---------- */
+function runBoot(){const b=$('#boot'),bar=$('#bar');$('#bl').appendChild(mkIcon('computer',96));for(let i=0;i<12;i++)bar.appendChild(document.createElement('i'));b.classList.remove('hide');
+ let i=0;(function step(){if(i<12){bar.children[i++].classList.add('on');setTimeout(step,i==1?250:120)}
+  else setTimeout(()=>{$('#bt').textContent='Welcome';setTimeout(()=>{b.classList.add('fade');setTimeout(()=>{b.classList.add('hide');$('#login').classList.remove('hide')},420)},250)},120)})()}
+const hasSession=(()=>{try{return sessionStorage.getItem('hj_ok')==='1'}catch(e){return false}})();
+clock();paintWall();
+if(hasSession){$('#boot').classList.add('hide');$('#login').classList.add('hide')}else{runBoot()}
+</script></body></html>
